@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-mode="plain">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rushab Mehta</title>
-<meta name="claude:search" content="A personal portfolio website for a product generalist with a background in capital markets. Visitors run a sample trade reconciliation, explore the trade life cycle, try a commission sharing calculator, push a change request through approval and map fields for a platform migration. It looks like a ruled ledger on warm stone paper with brick red accents.">
+<meta name="claude:search" content="A personal portfolio website for a product generalist with a background in capital markets. Visitors switch between plain English and banking terms, solve a short reconciliation puzzle by picking why records do not match, step through what happens when someone buys a share, try a commission calculator, push a change request through approval and map fields for a migration. It looks like a ruled ledger on warm stone paper with brick red accents.">
 <meta name="description" content="Certified Product Owner with 8+ years in capital markets, asset servicing, reconciliation and business analysis.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +20,9 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:70px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.58 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.58 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.v,.kv b,.facts b,.tot b,td.r,.bigr{font-variant-numeric:tabular-nums}
+[data-mode=plain] .pro{display:none!important}[data-mode=pro] .plain{display:none!important}
 h1,h2,h3{letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
 h2{font-size:clamp(30px,4vw,48px);font-weight:800}
 h3{font-size:20px;font-weight:700}
@@ -50,10 +52,16 @@ nav .in{display:flex;justify-content:space-between;align-items:center;gap:14px;m
 .nl{display:flex;gap:clamp(10px,2.2vw,26px);flex-wrap:wrap;justify-content:flex-end}
 .nl a{text-decoration:none;font-weight:600;font-size:15px;padding:8px 0;border-bottom:2px solid transparent}
 .nl a:hover{border-color:var(--brick)}
+.mode{display:inline-flex;border:2px solid var(--ink);border-radius:999px;padding:2px;gap:2px;flex:none}
+.mode button{border:0;background:transparent;color:var(--ink);font:700 13px "Schibsted Grotesk",sans-serif;min-height:34px;padding:0 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.nr{display:flex;align-items:center;gap:clamp(10px,2vw,22px)}
+@media(max-width:700px){.nl{display:none}}
 @media(max-width:560px){.nl a.h{display:none}}
 </style>
 <nav><div class="in"><a class="mono" href="#top" aria-label="Home">RM</a>
-<div class="nl"><a href="#lifecycle" class="h">Trade life cycle</a><a href="#work">Work</a><a href="#experience">Experience</a><a href="#contact">Contact</a></div></div></nav>
+<div class="nr"><div class="mode" id="mode" role="group" aria-label="Language on this page"><button type="button" data-m="plain" aria-pressed="true">Plain English</button><button type="button" data-m="pro" aria-pressed="false">Banking terms</button></div>
+<div class="nl"><a href="#lifecycle" class="h">Trade life cycle</a><a href="#work">Work</a><a href="#experience">Experience</a><a href="#contact">Contact</a></div></div></div></nav>
 
 <style>
 .hero{padding-top:clamp(28px,4vw,56px)}
@@ -70,9 +78,9 @@ nav .in{display:flex;justify-content:space-between;align-items:center;gap:14px;m
 .facts span{font-size:13px;color:var(--mute);line-height:1.3;display:block}
 .rc{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr);gap:0;align-items:stretch}
 .bk h3{font-size:15px;color:var(--mute);font-weight:600;margin-bottom:8px;height:23px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rw{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;min-height:44px;padding:0 12px;border-bottom:1px solid var(--line);font-size:15px}
+.rw{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;height:45px;padding:0 12px;border-bottom:1px solid var(--line);font-size:15px}
 .rw b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rw span{text-align:right;white-space:nowrap}
+.rw .v{text-align:right;white-space:nowrap}
 .rw .c{color:var(--mute);min-width:6.5em}
 .rw.miss{color:var(--mute);font-style:italic}
 .mid{display:grid;grid-template-rows:31px;grid-auto-rows:45px;align-items:center;justify-items:center}
@@ -82,9 +90,28 @@ nav .in{display:flex;justify-content:space-between;align-items:center;gap:14px;m
 .rcf{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;margin-top:16px}
 .tot{display:flex;gap:22px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
 .tot b{display:block;font-size:26px;color:var(--ink);font-weight:800}
+.ph{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(14px,3vw,40px);align-items:start;margin-bottom:20px;padding-bottom:18px;border-bottom:2px solid var(--ink)}
+.pt{font-size:clamp(24px,2.8vw,34px);font-weight:800;margin-bottom:8px}
+.pd{color:var(--mute);margin:0;max-width:62ch}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:6px;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px;color:var(--mute);padding:6px 10px;border-radius:8px}
+.steps li::before{content:counter(s);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:13px;flex:none}
+.steps li.on{color:var(--ink);background:var(--soft)}
+.steps li.on::before{background:var(--brick);color:#fff}
+.steps li.done::before{content:"✓";background:var(--ok);color:#fff}
+.quiz{margin-top:16px;border:2px solid var(--brick);border-radius:10px;padding:16px;animation:pop .25s ease}
+.quiz h4{margin:0 0 4px;font-size:18px}
+.quiz .qs{color:var(--mute);font-size:15px;margin:0 0 12px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;min-height:46px;padding:8px 14px;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;font:500 15px "Schibsted Grotesk",sans-serif;cursor:pointer}
+.opts button:hover{border-color:var(--ink)}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--panel))}
+.opts button.wrong{border-color:var(--brick);background:color-mix(in srgb,var(--brick) 10%,var(--panel))}
+.fb{margin-top:10px;font-size:15px;min-height:22px}
+@keyframes pop{from{opacity:0;transform:translateY(-6px)}}
 .why{margin-top:14px;padding:12px 14px;border-left:4px solid var(--brick);background:var(--soft);font-size:15px;min-height:50px}
-@media(max-width:900px){.ht{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:700px){.rc{grid-template-columns:minmax(0,1fr) 78px minmax(0,1fr)}.rw{grid-template-columns:minmax(0,1fr) auto;padding:0 6px;font-size:13px}.rw .c{display:none}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.ht{grid-template-columns:minmax(0,1fr)}.ph{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.rc{grid-template-columns:minmax(0,1.5fr) 72px minmax(0,1fr)}.bk h3{font-size:13px;height:34px;white-space:normal;line-height:1.25}.mid{grid-template-rows:42px;grid-auto-rows:59px}.rw{grid-template-columns:minmax(0,1fr);gap:2px;height:59px;min-height:0;align-content:center;padding:0 4px;font-size:13px}.rw b{white-space:normal;line-height:1.2;overflow:visible}.rw .v{text-align:left}#cb .rw b{display:none}#cb .rw .v{text-align:right}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <header class="band hero" id="top"><div class="wrap">
  <div class="ht">
@@ -94,18 +121,27 @@ nav .in{display:flex;justify-content:space-between;align-items:center;gap:14px;m
    <div class="cta"><a class="btn solid" href="mailto:rushab0708@gmail.com">Email me</a><a class="btn" href="https://linkedin.com/in/rushabmehta" target="_blank" rel="noopener">LinkedIn</a></div>
   </div>
  </div>
- <div class="panel" aria-label="Sample reconciliation">
+ <div class="panel" aria-label="Try a reconciliation">
+  <div class="ph">
+   <div>
+    <h2 class="pt">Try the job I started with</h2>
+    <p class="pd plain">A bank keeps its own record of what each client owns. A second bank, the one that actually holds the shares and cash, keeps another. Every day both lists must agree before the client gets a statement, just like checking your bank statement against your own notes. When they don’t agree, someone has to find out why. That was my job, and it still shapes how I build products.</p>
+    <p class="pd pro">Custody shadow reconciliation: match internal positions to the custodian’s, research cash and asset variances, and clear every break before client statements go out.</p>
+   </div>
+   <ol class="steps" id="steps"><li class="on"><span class="plain">Compare the two lists</span><span class="pro">Run the match</span></li><li><span class="plain">Spot what doesn’t match</span><span class="pro">Identify breaks</span></li><li><span class="plain">Work out why</span><span class="pro">Research variances</span></li><li><span class="plain">Send the client statement</span><span class="pro">Release statements</span></li></ol>
+  </div>
   <div class="rc">
-   <div class="bk"><h3>Internal books</h3><div id="ib"></div></div>
+   <div class="bk"><h3><span class="plain">Our records</span><span class="pro">Internal books</span></h3><div id="ib"></div></div>
    <div class="mid" id="mid"><span></span></div>
-   <div class="bk"><h3>Custodian</h3><div id="cb"></div></div>
+   <div class="bk"><h3><span class="plain">The other bank’s statement</span><span class="pro">Custodian</span></h3><div id="cb"></div></div>
   </div>
   <div class="rcf">
-   <div class="tot"><div><b id="tm">–</b>matched</div><div><b id="tx" style="color:var(--brick)">–</b>breaks</div><div><b id="tr">–</b>resolved</div></div>
-   <div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn solid sm" id="run" type="button">Run reconciliation</button><button class="btn sm" id="rst" type="button">Reset</button></div>
+   <div class="tot"><div><b id="tm">–</b><span class="plain">agree</span><span class="pro">matched</span></div><div><b id="tx" style="color:var(--brick)">–</b><span class="plain">don’t agree</span><span class="pro">breaks</span></div><div><b id="tr">–</b><span class="plain">explained</span><span class="pro">resolved</span></div></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn solid sm" id="run" type="button"><span class="plain">Compare the lists</span><span class="pro">Run reconciliation</span></button><button class="btn sm" id="rst" type="button">Start over</button></div>
   </div>
-  <div class="why" id="why" aria-live="polite">This is the job I started with: making two sets of books agree before a client statement goes out. Run it.</div>
-  <span class="sample">Sample positions. Click a red break to see the cause and the fix.</span>
+  <div class="quiz" id="quiz" hidden></div>
+  <div class="why" id="why" aria-live="polite">Press “Compare the lists” to start. It takes about a minute.</div>
+  <span class="sample">Sample data for illustration.</span>
  </div>
  <div class="facts">
   <div><b>8+ yrs</b><span>capital markets and business analysis</span></div>
@@ -133,7 +169,7 @@ nav .in{display:flex;justify-content:space-between;align-items:center;gap:14px;m
 @media(max-width:420px){.lc{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section class="band" id="lifecycle" style="background:var(--panel)"><div class="wrap">
- <div class="sh"><h2>Where I've worked in a trade's life</h2><p>Click a stage. Red dots mark where I've owned requirements or operations.</p></div>
+ <div class="sh"><h2>What happens when someone buys a share</h2><p>Eight steps, a lot like an online order. Click each one. Red dots mark the steps I’ve worked on.</p></div>
  <div class="lc" id="lc"></div>
  <div class="ld" id="ld"></div>
 </div></section>
@@ -144,6 +180,8 @@ nav .in{display:flex;justify-content:space-between;align-items:center;gap:14px;m
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .cs{display:none}
 .cs.on{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(16px,3vw,40px)}
+.eli{background:var(--soft);border-left:4px solid var(--brick);padding:12px 14px;border-radius:0 8px 8px 0;margin:0 0 14px;font-size:15px}
+.eli b{display:block;font-size:13px;color:var(--brick);margin-bottom:2px}
 .cs .meta{font-size:14px;color:var(--brick);font-weight:700;margin-bottom:6px}
 .cs h3{font-size:clamp(24px,2.6vw,32px);margin-bottom:12px}
 .cs ul{padding-left:20px;margin:10px 0 0;display:grid;gap:6px}
@@ -190,6 +228,7 @@ td.r,th.r{text-align:right}
   <div>
    <div class="meta">CLSA India · Officer, Business Analyst · 2022–2024</div>
    <h3>Commission Sharing Agreements</h3>
+   <p class="eli"><b>In plain English</b>When a fund buys shares through a broker, it pays a fee. Part of that fee can be saved in a “research wallet” and later used to pay analysts for their reports. Regulators want every rupee of it tracked. I helped build the system that does that.</p>
    <p>A CSA lets an institution set aside part of the commission on its trades and later use that balance to pay research providers. Reporting on it falls under MiFID II, so every split has to be right and traceable.</p>
    <ul>
     <li>Gathered requirements from stakeholders on CSA needs; wrote functional documents, user stories, use cases and process flows</li>
@@ -200,12 +239,12 @@ td.r,th.r{text-align:right}
   </div>
   <div>
    <label class="lbl" for="tv">Trade value: <span id="tvv"></span></label><input id="tv" type="range" min="1" max="50" value="12">
-   <label class="lbl" for="bp">Commission rate: <span id="bpv"></span></label><input id="bp" type="range" min="5" max="30" value="12">
-   <label class="lbl" for="rs">Research share of commission: <span id="rsv"></span></label><input id="rs" type="range" min="0" max="70" step="5" value="40">
-   <div class="kv"><div><small>Commission</small><b id="kc"></b></div><div><small>Execution (broker keeps)</small><b id="ke"></b></div><div><small>To CSA balance</small><b id="kr" class="ok"></b></div></div>
+   <label class="lbl" for="bp"><span class="plain">Fee rate</span><span class="pro">Commission rate</span>: <span id="bpv"></span></label><input id="bp" type="range" min="5" max="30" value="12">
+   <label class="lbl" for="rs"><span class="plain">Share saved for research</span><span class="pro">Research share of commission</span>: <span id="rsv"></span></label><input id="rs" type="range" min="0" max="70" step="5" value="40">
+   <div class="kv"><div><small><span class="plain">Total fee</span><span class="pro">Commission</span></small><b id="kc"></b></div><div><small><span class="plain">Broker keeps</span><span class="pro">Execution</span></small><b id="ke"></b></div><div><small><span class="plain">Into research wallet</span><span class="pro">To CSA balance</span></small><b id="kr" class="ok"></b></div></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn solid sm" id="book" type="button">Book trade</button><button class="btn sm" id="pay" type="button">Pay research invoice ($2,500)</button></div>
    <div class="msg" id="cm" aria-live="polite"></div>
-   <div class="scroll"><table><thead><tr><th>#</th><th>Event</th><th class="r">Amount</th><th class="r">CSA balance</th></tr></thead><tbody id="led"></tbody></table></div>
+   <div class="scroll"><table><thead><tr><th>#</th><th>Event</th><th class="r">Amount</th><th class="r"><span class="plain">Wallet</span><span class="pro">CSA balance</span></th></tr></thead><tbody id="led"></tbody></table></div>
   </div>
  </div>
 
@@ -213,6 +252,7 @@ td.r,th.r{text-align:right}
   <div>
    <div class="meta">Cognizant for BNY · Senior Consultant, Product Owner · 2025–now</div>
    <h3>Change requests that reach the CAB ready</h3>
+   <p class="eli"><b>In plain English</b>Before any change to a bank’s software goes live, it needs paperwork and approval, like a building permit. I check that each request is complete and safe, and run the meeting where it gets approved.</p>
    <p>I review and validate change requests for completeness, risk and business impact, and support the Change Advisory Board from preparation to follow-up.</p>
    <ul>
     <li>Find ways to improve the change process, data quality and workflow</li>
@@ -235,6 +275,7 @@ td.r,th.r{text-align:right}
   <div>
    <div class="meta">FIS · Lead Associate, Business Analyst · 2020–2022</div>
    <h3>STARS to Intellimatch migration</h3>
+   <p class="eli"><b>In plain English</b>We moved clients from an old system to a new one. Like moving house, every item has to land in the right room. I worked out where every piece of data should go and tested that nothing broke.</p>
    <p>In the Wealth and Retirement business for RTC Delaware, the STARS reconciliation application was retired and clients moved to the FIS Intellimatch platform.</p>
    <ul>
     <li>Ran requirement gathering and elicitation with onshore counterparts and clients to understand their reports</li>
@@ -244,7 +285,7 @@ td.r,th.r{text-align:right}
    </ul>
   </div>
   <div>
-   <p style="margin-bottom:10px;font-weight:600">Map each legacy field to the new platform, then validate.</p>
+   <p style="margin-bottom:10px;font-weight:600"><span class="plain">Match each old label (left) to what it means in the new system, then check your answers.</span><span class="pro">Map each legacy field to the new platform, then validate.</span></p>
    <div id="map"></div>
    <div class="bar"><i id="mb"></i></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn solid sm" id="mv" type="button">Validate mapping</button><button class="btn sm" id="mr" type="button">Reset</button></div>
@@ -308,6 +349,10 @@ td.r,th.r{text-align:right}
 <script>
 {
 const $=id=>document.getElementById(id);
+/* plain English / banking terms */
+const setMode=m=>{document.documentElement.dataset.mode=m;[...$('mode').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));try{localStorage.setItem('rm-mode',m)}catch(e){}};
+try{const m=localStorage.getItem('rm-mode');if(m==='pro'||m==='plain')setMode(m)}catch(e){}
+$('mode').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b)setMode(b.dataset.m)});
 /* name scramble: settles letter by letter, like figures resolving on a ledger */
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
  const C='0123456789ABCDEFGHJKMNPRSTUVWXYZ#%$₹';
@@ -321,44 +366,70 @@ const fmt=n=>n.toLocaleString('en-US');
 
 /* reconciliation */
 const R=[
- ['INFY','500 sh','500 sh','m'],
- ['TCS','200 sh','200 sh','m'],
- ['HDFC Bank','1,000 sh','950 sh','x','Quantity break: 50 shares short at the custodian. A partial settlement. Chase the counterparty and confirm the expected settle date before the statement goes out.'],
- ['Reliance cash','₹12,400','₹14,950','x','Cash break of ₹2,550: a dividend paid at the custodian but not booked internally. Validate the corporate action, then book the income.'],
- ['UST 2030','$10,000','—','x','Missing at the custodian: trade done today, settling T+1. A timing break, not an error. Mark it pending and re-check tomorrow.'],
- ['AAPL','150 sh','150 sh','m']
+ {n:'Infosys shares',p:'INFY',a:'500 shares',ap:'500 sh',b:'500 shares',bp:'500 sh',ok:1},
+ {n:'TCS shares',p:'TCS',a:'200 shares',ap:'200 sh',b:'200 shares',bp:'200 sh',ok:1},
+ {n:'HDFC Bank shares',p:'HDFC Bank',a:'1,000 shares',ap:'1,000 sh',b:'950 shares',bp:'950 sh',ok:0,
+  q:'Our records say 1,000 shares. The other bank only has 950. What is the most likely reason?',
+  o:['The seller only delivered 950 shares so far; the last 50 are late','Someone typed the share price wrong','The client sold 50 shares last year'],c:0,
+  e:'Right. Only part of the purchase has arrived. Before the statement goes out, I chase the seller for the last 50 shares and note the expected date, so the client isn’t shown shares they don’t have yet.',
+  h:['','A price mistake changes the value, not the number of shares.','An old sale would already be in both lists.']},
+ {n:'Reliance cash account',p:'Reliance cash',a:'₹12,400',ap:'₹12,400',b:'₹14,950',bp:'₹14,950',ok:0,
+  q:'The other bank shows ₹2,550 more cash than we do. Why?',
+  o:['The bank made a mistake in our favour','Reliance paid a dividend and we haven’t recorded it yet','The exchange rate changed'],c:1,
+  e:'Right. Reliance paid its shareholders a dividend. The other bank received the cash, but our records missed it. I check the dividend announcement and record the income so both lists agree.',
+  h:['Banks rarely gift money. There is usually a real event behind a difference.','','This is a rupee account, so exchange rates don’t apply.']},
+ {n:'US government bond (2030)',p:'UST 2030',a:'$10,000',ap:'$10,000',b:'not there yet',bp:'not found',ok:0,miss:1,
+  q:'We bought this bond today, but the other bank doesn’t show it at all. Why?',
+  o:['The bond was cancelled','It was booked to the wrong client','The purchase completes tomorrow, so it hasn’t arrived yet'],c:2,
+  e:'Right. Bonds take a day to change hands after they’re bought. It’s a timing difference, not an error, so I mark it as pending and check again tomorrow.',
+  h:['A cancelled trade would be removed from our records too.','Possible, but check the simplest reason first: timing.','']},
+ {n:'Apple shares',p:'AAPL',a:'150 shares',ap:'150 sh',b:'150 shares',bp:'150 sh',ok:1}
 ];
-let st=R.map(()=> 'p'),res=new Set(),timer=null;
+let st=R.map(()=>'p'),res=new Set(),timer=null,cur=-1;
+const two=(pl,pr)=>`<span class="plain">${pl}</span><span class="pro">${pr}</span>`;
+function stepTo(k){[...$('steps').children].forEach((li,i)=>{li.className=i<k?'done':i===k?'on':''})}
 function drawR(){
- $('ib').innerHTML=R.map(r=>`<div class="rw"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');
- $('cb').innerHTML=R.map(r=>`<div class="rw ${r[2]==='—'?'miss':''}"><b>${r[0]}</b><span>${r[2]==='—'?'not found':r[2]}</span></div>`).join('');
- $('mid').innerHTML='<span></span>'+R.map((r,i)=>{const s=st[i];if(s==='m')return'<span class="st m">✓ match</span>';if(s==='x')return res.has(i)?'<span class="st m">resolved</span>':`<button type="button" class="st x" data-i="${i}">break</button>`;return'<span class="st">…</span>'}).join('');
+ $('ib').innerHTML=R.map(r=>`<div class="rw"><b>${two(r.n,r.p)}</b><span class="v">${two(r.a,r.ap)}</span></div>`).join('');
+ $('cb').innerHTML=R.map(r=>`<div class="rw ${r.miss?'miss':''}"><b>${two(r.n,r.p)}</b><span class="v">${two(r.b,r.bp)}</span></div>`).join('');
+ $('mid').innerHTML='<span></span>'+R.map((r,i)=>{const s=st[i];if(s==='m')return`<span class="st m">✓ ${two('agree','match')}</span>`;if(s==='x')return res.has(i)?`<span class="st m">${two('explained','resolved')}</span>`:`<button type="button" class="st x" data-i="${i}">${two('why?','break')}</button>`;return'<span class="st">…</span>'}).join('');
  const done=st.every(s=>s!=='p');
- $('tm').textContent=done?st.filter(s=>s==='m').length:'–';$('tx').textContent=done?R.filter(r=>r[3]==='x').length-res.size:'–';$('tr').textContent=done?res.size:'–';
+ $('tm').textContent=done?st.filter(s=>s==='m').length:'–';$('tx').textContent=done?R.filter(r=>!r.ok).length-res.size:'–';$('tr').textContent=done?res.size:'–';
 }
-$('mid').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const i=+b.dataset.i;res.add(i);$('why').textContent=R[i][4];drawR();if(res.size===3)setTimeout(()=>{$('why').textContent+=' All breaks explained. The statement can go out.'},50)});
-$('run').addEventListener('click',()=>{clearInterval(timer);st=R.map(()=>'p');res.clear();let i=0;$('why').textContent='Matching on security and quantity, then cash…';
- const step=()=>{st[i]=R[i][3];i++;drawR();if(i>=R.length){clearInterval(timer);$('why').textContent='3 matched, 3 breaks. Click each red break to see what caused it.'}};
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){while(i<R.length)step()}else timer=setInterval(step,260)});
-$('rst').addEventListener('click',()=>{clearInterval(timer);st=R.map(()=>'p');res.clear();$('why').textContent='Run it again.';drawR()});
+function ask(i){cur=i;const r=R[i];stepTo(2);
+ $('quiz').hidden=false;
+ $('quiz').innerHTML=`<h4>${r.n}</h4><p class="qs">${r.q}</p><div class="opts">${r.o.map((o,k)=>`<button type="button" data-k="${k}">${o}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div>`;
+ $('why').textContent='Pick the answer you think is right. Wrong guesses get a hint.';
+}
+$('mid').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)ask(+b.dataset.i)});
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b||cur<0)return;const r=R[cur],k=+b.dataset.k;
+ if(k===r.c){b.className='right';res.add(cur);$('fb').innerHTML=`<span class="ok">${r.e}</span>`;[...$('quiz').querySelectorAll('button')].forEach(x=>x.disabled=true);drawR();
+  const left=R.findIndex((x,j)=>!x.ok&&!res.has(j));
+  if(left<0){stepTo(4);$('why').innerHTML='<b>All three explained. The client statement can go out with the right numbers.</b> Doing this by hand for thousands of accounts is slow and error-prone. That’s why I joined the automation team at FIS and later helped move clients to a better reconciliation system.'}
+  else $('why').textContent='Nice. Click the next “why?” to keep going.';}
+ else{b.className='wrong';$('fb').innerHTML=`<span class="bad">Not quite. ${r.h[k]}</span>`}});
+$('run').addEventListener('click',()=>{clearInterval(timer);st=R.map(()=>'p');res.clear();cur=-1;$('quiz').hidden=true;stepTo(0);let i=0;$('why').textContent='Comparing each line…';
+ const fin=()=>{stepTo(1);$('why').textContent='3 lines agree and 3 don’t. Click a red “why?” to work out what went wrong.'};
+ const step=()=>{st[i]=R[i].ok?'m':'x';i++;drawR();if(i>=R.length){clearInterval(timer);fin()}};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){while(i<R.length)st[i]=R[i].ok?'m':'x',i++;drawR();fin()}else timer=setInterval(step,280)});
+$('rst').addEventListener('click',()=>{clearInterval(timer);st=R.map(()=>'p');res.clear();cur=-1;$('quiz').hidden=true;stepTo(0);$('why').textContent='Press “Compare the lists” to start.';drawR()});
 drawR();
 
 /* trade life cycle */
 const LC=[
- ['Order','Front office','A client places an order with the broker.','The order carries the client, instrument, side, size and instructions.',null],
- ['Execution','Front office','The broker executes on the market.','Commission is charged on the executed trade.','CLSA: making sure trades were booked so commission could be split correctly.'],
- ['Commission and CSA','Middle office','Commission is split into execution and research.','Under a CSA, the research part goes into the client’s balance to pay research providers later, with MiFID II reporting.','CLSA: owned requirements for the Commission Sharing Agreements application.'],
- ['Confirmation','Middle office','Trade details are confirmed and allocated.','Both sides agree the economics before settlement.',null],
- ['Settlement','Back office','Securities and cash move between custodians.','Timing differences and partial settlements show up here.','Citi: mapped as-is operations processes and defined future-state improvements.'],
- ['Corporate actions','Asset servicing','Dividends, interest, splits, spin-offs, exchanges.','Each event must be received, validated and actioned on the position.','FIS: validated and actioned corporate actions using Interactive Data.'],
- ['Reconciliation','Asset servicing','Internal books are matched to the custodian.','Cash and asset positions must agree before client statements go out.','FIS: custody shadow reconciliations, then the STARS to Intellimatch migration.'],
- ['Change and reporting','Technology','Applications change; reports must stay right.','Every change is validated for risk and impact and approved by a CAB.','BNY: validate change requests and support the Change Advisory Board.']
+ ['Order','Placing the order','Front office','A client places an order with the broker.','The order carries the client, instrument, side, size and instructions.','Like adding something to your cart and pressing “buy”: the client tells the broker what they want.',null],
+ ['Execution','Buying on the market','Front office','The broker executes on the market.','Commission is charged on the executed trade.','The broker finds a seller and the deal happens. Like a seller accepting your order.','CLSA: making sure each trade was recorded correctly so its fee could be split the right way.'],
+ ['Commission and CSA','Paying the fee','Middle office','Commission is split into execution and research.','Under a CSA, the research part goes into the client’s balance to pay research providers later, with MiFID II reporting.','The client pays the broker a fee. Part of it can be set aside in a “research wallet” to pay analysts for their reports later.','CLSA: owned the requirements for the system that tracks that research wallet.'],
+ ['Confirmation','Confirming the deal','Middle office','Trade details are confirmed and allocated.','Both sides agree the economics before settlement.','Both sides confirm the details, like the order confirmation email you get after buying something.',null],
+ ['Settlement','Swapping cash for shares','Back office','Securities and cash move between custodians.','Timing differences and partial settlements show up here.','The money and the shares actually change hands, usually a day or two later. Like the parcel arriving and your card being charged.','Citi: studied how the operations teams worked and designed a better process.'],
+ ['Corporate actions','Dividends and splits','Asset servicing','Dividends, interest, splits, spin-offs, exchanges.','Each event must be received, validated and actioned on the position.','Companies pay dividends, split shares and so on. Each event changes what the client owns and must be recorded.','FIS: checked and recorded these events on client accounts.'],
+ ['Reconciliation','Checking the records match','Asset servicing','Internal books are matched to the custodian.','Cash and asset positions must agree before client statements go out.','Making sure two lists of what the client owns agree, like checking your bank statement against your own notes. You tried this at the top of the page.','FIS: did these checks daily, then helped move clients to a new, better system for it.'],
+ ['Change and reporting','Changing the software safely','Technology','Applications change; reports must stay right.','Every change is validated for risk and impact and approved by a CAB.','Before any update to a bank’s software goes live, it needs a checklist and an approval, like a building permit.','BNY: review every change request and run the approval board.']
 ];
 let lci=6;
 function drawLC(){
- $('lc').innerHTML=LC.map((s,i)=>`<button type="button" class="${s[4]?'me':''}" aria-pressed="${i===lci}" data-i="${i}"><small>${i+1} · ${s[1]}</small>${s[0]}</button>`).join('');
+ $('lc').innerHTML=LC.map((s,i)=>`<button type="button" class="${s[6]?'me':''}" aria-pressed="${i===lci}" data-i="${i}"><small>Step ${i+1}</small>${two(s[1],s[0])}</button>`).join('');
  const s=LC[lci];
- $('ld').innerHTML=`<div><h3>${s[0]}</h3><p>${s[2]}</p><p style="color:var(--mute)">${s[3]}</p></div><div>${s[4]?`<div class="mine"><b>My work here</b>${s[4]}</div>`:'<p style="color:var(--mute)">Not a stage I have owned directly, but my requirements depend on getting it right.</p>'}</div>`;
+ $('ld').innerHTML=`<div><h3>${two(s[1],s[0])}</h3><p class="plain">${s[5]}</p><p class="pro">${s[3]}</p><p class="pro" style="color:var(--mute)">${s[4]}</p></div><div>${s[6]?`<div class="mine"><b>What I did here</b>${s[6]}</div>`:'<p style="color:var(--mute)">I didn’t own this step directly, but the systems I worked on depend on it.</p>'}</div>`;
 }
 $('lc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lci=+b.dataset.i;drawLC()});drawLC();
 
