@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="plain">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiFIR trade publication · Rushab Mehta</title>
+<meta name="claude:search" content="A business analyst portfolio project page about publishing bond trades to the market under MiFIR post-trade transparency rules for a systematic internaliser. Visitors enter a sample trade and watch it pass through checks to be published, deferred, rejected or flagged late, then amend or cancel it, read the requirement, the data mapping and run the test cases. Styled as a ruled ledger on warm stone paper with brick red accents.">
+<meta name="description" content="Sample BA work: a requirement and working model for MiFIR post-trade transparency of OTC bond trades executed as a systematic internaliser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE precise BA case study, readable by non-bankers through a plain English switch
+   IDEA a trade ticket that travels down a ruled checklist and comes out as a published market report
+   PICTURE the trade checker: inputs on the left, the checklist lighting up and the generated report on the right
+   COLOUR stone ground, ink, brick red for failures and accents, green for passes, amber-free
+   TYPE Schibsted Grotesk throughout, tabular figures for numbers only
+   LAYOUT laptop: title band, checker in two columns, then requirement, mapping, tests; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#121110,#efebe5);--mute:light-dark(#5b5650,#a59f97);--brick:light-dark(#c8371e,#ff6a4d);--ok:light-dark(#1d7a46,#4cc785);--panel:light-dark(#ffffff,#211e1b);--line:light-dark(#d5d0c8,#35312d);--soft:light-dark(#f4f1ec,#1c1a17);--warn:light-dark(#8a5a00,#e0b04d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.58 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.num,td.r,.big{font-variant-numeric:tabular-nums}
+[data-mode=plain] .pro{display:none!important}[data-mode=pro] .plain{display:none!important}
+h1,h2,h3{letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,3.6vw,44px);font-weight:800}
+h3{font-size:19px;font-weight:700}
+a{color:inherit}
+p{margin:0 0 12px}
+.band{padding-block:clamp(32px,4.5vw,68px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:clamp(16px,2.4vw,28px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:6px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 14px "Schibsted Grotesk",sans-serif;text-decoration:none;cursor:pointer}
+.btn.solid{background:var(--ink);color:var(--bg)}
+.btn:hover{background:var(--brick);border-color:var(--brick);color:#fff}
+.btn:disabled{opacity:.4;cursor:default;background:transparent;color:var(--ink);border-color:var(--ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.sh{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:clamp(16px,2.4vw,28px)}
+.sh p{margin:0;color:var(--mute);max-width:56ch}
+.ok{color:var(--ok)}.bad{color:var(--brick)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .in{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:60px;padding-inline:max(5vw,16px)}
+.mono{width:40px;height:40px;border-radius:6px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;text-decoration:none;flex:none}
+.nr{display:flex;align-items:center;gap:clamp(10px,2vw,22px)}
+.mode{display:inline-flex;border:2px solid var(--ink);border-radius:999px;padding:2px;gap:2px;flex:none}
+.mode button{border:0;background:transparent;color:var(--ink);font:700 13px "Schibsted Grotesk",sans-serif;min-height:34px;padding:0 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.home{font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap}
+.home:hover{color:var(--brick)}
+@media(max-width:600px){.home{display:none}}
+</style>
+<nav><div class="in"><a class="mono" href="index.html" aria-label="Rushab Mehta, home">RM</a>
+<div class="nr"><div class="mode" id="mode" role="group" aria-label="Language on this page"><button type="button" data-m="plain" aria-pressed="true">Plain English</button><button type="button" data-m="pro" aria-pressed="false">Banking terms</button></div><a class="home" href="index.html#work">← All work</a></div></div></nav>
+
+<style>
+.hd{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(18px,4vw,56px);align-items:end}
+.kick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.kick span{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.kick span:first-child{background:var(--brick);color:#fff;border-color:var(--brick)}
+.tt{font-size:clamp(40px,6.4vw,84px);font-weight:800;letter-spacing:-.04em;line-height:.95}
+.lead{font-size:clamp(17px,1.6vw,19px);color:var(--mute);margin:0}
+.caution{margin-top:16px;padding:12px 14px;border-left:4px solid var(--warn);background:var(--panel);font-size:14px}
+@media(max-width:860px){.hd{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band"><div class="wrap">
+ <div class="kick"><span>Sample BA work</span><span>MiFID II / MiFIR</span><span>Post-trade transparency</span></div>
+ <div class="hd">
+  <h1 class="tt"><span class="plain">Telling the market about a bond trade, on time</span><span class="pro">Post-trade transparency for SI bond trades</span></h1>
+  <div>
+   <p class="lead plain">When a bank sells a bond straight to a client instead of on an exchange, European rules say it must publish the price and size within minutes, so everyone can see fair prices. Big trades get extra time so the bank isn’t exposed. I wrote the requirement for automating this and built the working model below.</p>
+   <p class="lead pro">Requirement and working model for publishing OTC bond trades executed as a Systematic Internaliser to an APA, including LIS deferrals, amendments, cancellations, exceptions and daily reconciliation.</p>
+   <p class="caution"><b>Illustrative.</b> Based on MiFID II / MiFIR as of December 2026. The EU’s revised bond regime has applied since 2 March 2026 and the UK’s differs, so the time limit and size threshold below are settings, not legal advice. All ISINs, trades and clients are made up.</p>
+  </div>
+ </div>
+</div></header>
+
+<style>
+.ck{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(16px,3vw,36px)}
+.fld{margin-bottom:12px}
+.lbl{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.hint{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+select,input[type=number]{font:16px "Schibsted Grotesk",sans-serif;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:6px;min-height:44px;padding:0 10px;width:100%}
+input[type=range]{width:100%;accent-color:var(--brick);height:30px}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.pre button{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;font:600 13px "Schibsted Grotesk",sans-serif;padding:7px 12px;cursor:pointer;min-height:36px}
+.pre button:hover{border-color:var(--brick)}
+details.cfg{border:1px dashed var(--line);border-radius:8px;padding:8px 12px;margin-top:6px}
+details.cfg summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px;display:flex;align-items:center}
+.verdict{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:10px;color:#fff;margin-bottom:14px}
+.verdict b{font-size:clamp(22px,2.6vw,30px);font-weight:800;letter-spacing:-.02em}
+.verdict span{font-size:14px;opacity:.92;max-width:44ch}
+.v-ok{background:var(--ok)}.v-def{background:#3d5a80}.v-bad{background:var(--brick)}.v-na{background:#6b655e}.v-late{background:#8a5a00}
+.flow{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:0}
+.flow li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);align-items:start}
+.flow i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px;background:var(--soft);color:var(--mute)}
+.flow .pass i{background:var(--ok);color:#fff}.flow .fail i{background:var(--brick);color:#fff}.flow .hold i{background:#3d5a80;color:#fff}
+.flow .skip{opacity:.45}
+.flow b{display:block;font-size:15px}
+.flow small{display:block;font-size:13px;color:var(--mute)}
+.rep{border:2px solid var(--ink);border-radius:8px;overflow:hidden}
+.rep .rh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--ink);color:var(--bg);padding:8px 12px;font-size:13px;font-weight:700}
+.rep table{width:100%;border-collapse:collapse;font-size:14px}
+.rep td{padding:6px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.rep td:first-child{color:var(--mute);width:44%}
+.rep td:last-child{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;font-weight:600}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.log{margin-top:12px;font-size:14px}
+.log div{padding:8px 10px;border-left:3px solid var(--brick);background:var(--soft);margin-bottom:6px;animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(-4px)}}
+@media(max-width:860px){.ck{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+ <div class="sh"><h2><span class="plain">Try it: put a trade through</span><span class="pro">Trade checker</span></h2><p>Pick a ready-made scenario or change the details. The checklist and the report update as you go.</p></div>
+ <div class="panel ck">
+  <div>
+   <div class="pre" id="pre"></div>
+   <div class="fld"><label class="lbl" for="ins">Bond</label><select id="ins"></select></div>
+   <div class="fld"><label class="lbl" for="qty"><span class="plain">Size of the trade (EUR face value)</span><span class="pro">Quantity, nominal (EUR)</span>: <span id="qtyv" class="num"></span></label><input id="qty" type="range" min="0.5" max="40" step="0.5" value="2"></div>
+   <div class="fld"><label class="lbl" for="px">Price (% of face value)</label><input id="px" type="number" step="0.01" value="99.85"></div>
+   <div class="fld"><label class="lbl" for="ven"><span class="plain">Where it was traded</span><span class="pro">Execution venue</span></label><select id="ven"><option value="SINT">Directly with the client, bank acting as SI (SINT)</option><option value="MTF">On a trading platform (MTF)</option></select></div>
+   <div class="fld"><label class="lbl" for="cpty"><span class="plain">Who bought it</span><span class="pro">Counterparty</span></label><select id="cpty"><option value="client">An outside client</option><option value="group">Another company in the same bank group</option></select></div>
+   <div class="fld"><label class="lbl" for="dly"><span class="plain">How long publishing took</span><span class="pro">Execution to publication latency</span>: <span id="dlyv" class="num"></span></label><input id="dly" type="range" min="0" max="20" step="0.5" value="1.5"><span class="hint">Drag past the limit to see a breach alert.</span></div>
+   <details class="cfg"><summary>Rule settings (check against current ESMA / FCA rules)</summary>
+    <div class="fld" style="margin-top:8px"><label class="lbl" for="lim">Real-time publication limit (minutes)</label><input id="lim" type="number" min="1" max="15" value="5"></div>
+    <div class="fld"><label class="lbl" for="lis">Large-in-scale threshold (EUR million)</label><input id="lis" type="number" min="1" max="100" value="10"></div>
+    <div class="fld"><label class="lbl" for="dfr">Deferral for large trades</label><select id="dfr"><option value="eod">Publish at end of day</option><option value="2d">Publish after 2 days</option><option value="4w">Publish after 4 weeks</option></select></div>
+   </details>
+  </div>
+  <div>
+   <div class="verdict" id="vd" aria-live="polite"></div>
+   <ol class="flow" id="flow"></ol>
+   <div class="rep" id="rep"></div>
+   <div class="acts"><button class="btn" id="amd" type="button"><span class="plain">Client changes the size</span><span class="pro">Amend quantity</span></button><button class="btn" id="cxl" type="button"><span class="plain">Trade is cancelled</span><span class="pro">Cancel trade</span></button></div>
+   <div class="log" id="log" aria-live="polite"></div>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.rq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,40px)}
+.blk{border-top:2px solid var(--ink);padding-top:12px;margin-bottom:24px}
+.blk h3{margin-bottom:10px}
+.blk ul,.blk ol{margin:0;padding-left:20px;display:grid;gap:7px}
+.blk li::marker{color:var(--brick);font-weight:700}
+.id{font:700 12px ui-monospace,monospace;color:var(--brick);margin-right:6px;white-space:nowrap}
+.eli{background:var(--soft);border-left:4px solid var(--brick);padding:10px 12px;border-radius:0 8px 8px 0;font-size:15px;margin-bottom:14px}
+.eli b{display:block;font-size:13px;color:var(--brick)}
+@media(max-width:820px){.rq{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="background:var(--panel)" id="req"><div class="wrap">
+ <div class="sh"><h2>The requirement</h2><p>What I’d hand to the development team: scope, rules, controls and how we know it works.</p></div>
+ <p class="eli plain"><b>In plain English</b>The system must spot which trades the rules cover, check the bond details, decide whether the trade is big enough to delay publishing, send the report on time, fix mistakes publicly, and keep proof of everything. Anything that fails goes to a person to review.</p>
+ <div class="rq">
+  <div>
+   <div class="blk"><h3>Scope</h3><ul><li><b>In:</b> corporate and government bond trades the bank executes bilaterally as an SI, in EU/UK-traded instruments</li><li><b>Out:</b> trades on a trading venue (the venue publishes), securities financing trades, intragroup trades, and instruments outside the transparency regime</li></ul></div>
+   <div class="blk"><h3>Functional requirements</h3><ol id="fr"></ol></div>
+  </div>
+  <div>
+   <div class="blk"><h3>Non-functional requirements</h3><ul><li><span class="id">NFR-01</span>Publication latency monitored, with alerts when the limit is breached</li><li><span class="id">NFR-02</span>Clocks synchronised to UTC as required by RTS 25</li><li><span class="id">NFR-03</span>Full audit trail for 5 years: source trade, rules applied, published message, APA acknowledgement</li></ul></div>
+   <div class="blk"><h3>Controls</h3><ul><li><span class="id">CTL-01</span>Daily reconciliation of trades flagged as SI against trades published</li><li><span class="id">CTL-02</span>Monthly review of thresholds and deferral settings</li><li><span class="id">CTL-03</span>Exception ageing report to Compliance</li></ul></div>
+   <div class="blk"><h3>Acceptance criteria</h3><ul><li>100% of in-scope trades published, or documented as deferred or exempt</li><li>100% of publications within the time limit, with any breach explained</li><li>Zero mandatory-field failures at APA validation</li><li>Reconciliation breaks cleared by T+1</li></ul></div>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.scroll{overflow-x:auto}
+table.mt{width:100%;border-collapse:collapse;font-size:15px;background:var(--panel)}
+.mt th,.mt td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.mt th{font-size:13px;color:var(--mute);font-weight:600;background:var(--soft)}
+.mt code{font:600 13px ui-monospace,monospace;background:var(--soft);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere}
+@media(max-width:640px){.mt thead{display:none}.mt tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.mt td{border:0;padding:3px 10px}.mt td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);font-weight:600}}
+</style>
+<section class="band" id="map"><div class="wrap">
+ <div class="sh"><h2>Data mapping</h2><p><span class="plain">Where each piece of the published report comes from in the bank’s trade system.</span><span class="pro">Source field in trade capture to post-trade report field.</span> Source field names are illustrative.</p></div>
+ <div class="scroll"><table class="mt"><thead><tr><th>Trade system field</th><th>Report field</th><th>Rule</th></tr></thead><tbody id="mtb"></tbody></table></div>
+</div></section>
+
+<style>
+.tc td.r{white-space:nowrap}
+.res{font-weight:800;white-space:nowrap}
+.sum{font-weight:700;margin:12px 0 0;min-height:24px}
+</style>
+<section class="band" style="background:var(--panel)" id="tests"><div class="wrap">
+ <div class="sh"><h2>Test cases</h2><p>Each scenario runs through the same rules as the checker above. Run them all, or open one in the checker.</p></div>
+ <div class="scroll"><table class="mt tc"><thead><tr><th>ID</th><th>Scenario</th><th>Expected</th><th>Actual</th><th></th></tr></thead><tbody id="tcb"></tbody></table></div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn solid" id="runall" type="button">Run all tests</button></div>
+ <p class="sum" id="sum" aria-live="polite"></p>
+</div></section>
+
+<style>
+.end{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+.end p{margin:0;color:var(--mute);max-width:60ch}
+</style>
+<section class="band"><div class="wrap end">
+ <p>This is sample work to show how I think about a regulatory requirement: scope first, rules as testable statements, controls that catch failures, and a model anyone can try. Questions about it are welcome.</p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn solid" href="mailto:rushab0708@gmail.com">Email me</a><a class="btn" href="index.html">Back to portfolio</a></div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const setMode=m=>{document.documentElement.dataset.mode=m;[...$('mode').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));try{localStorage.setItem('rm-mode',m)}catch(e){}};
+try{const m=localStorage.getItem('rm-mode');if(m==='pro'||m==='plain')setMode(m)}catch(e){}
+$('mode').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b)setMode(b.dataset.m)});
+
+const INS=[
+ {id:'corp',name:'Sample Corp 3.25% 2031',isin:'XS0000000001',scope:true},
+ {id:'govt',name:'Sample Govt 2.10% 2034',isin:'DE0000000002',scope:true},
+ {id:'noisin',name:'Private placement note (no ISIN)',isin:'',scope:true},
+ {id:'ntov',name:'Bespoke note, not traded on any venue',isin:'XS0000000003',scope:false}
+];
+$('ins').innerHTML=INS.map(i=>`<option value="${i.id}">${esc(i.name)}${i.isin?' · '+i.isin:''}</option>`).join('');
+
+const FR=[
+ ['Identify trades executed as SI from trade capture, using the venue code (SINT) and the instrument’s traded-on-venue status','Find the trades the rules cover: ones the bank did directly with a client.'],
+ ['Validate that the instrument has an ISIN and is within the transparency regime','Check the bond has an ID and is covered by the rules.'],
+ ['Decide whether a deferral applies, for example a size above the large-in-scale threshold, using current thresholds','Decide if the trade is big enough to publish later.'],
+ ['Generate a report with ISIN, execution timestamp (UTC, microseconds), price, quantity, price notation, venue and publication timestamp','Build the report with the required details.'],
+ ['Publish to the APA within the real-time limit unless a deferral applies','Send it on time.'],
+ ['For deferred trades, publish at the end of the deferral period and flag the record as deferred','Send big trades later, marked as delayed.'],
+ ['Publish amendments and cancellations referencing the original trade','Fix mistakes publicly, pointing to the original.'],
+ ['Reject or queue trades that fail validation into an exceptions queue for Operations','Send problems to a person to check.']
+];
+$('fr').innerHTML=FR.map((f,i)=>`<li><span class="id">FR-0${i+1}</span><span class="pro">${f[0]}</span><span class="plain">${f[1]}</span></li>`).join('');
+
+const MAP=[['TRD_REF','Transaction ID','Unique per publication; amendments and cancellations reference it'],['INSTR_ISIN','Instrument identification code','Must be a valid 12-character ISIN, else exceptions queue'],['EXEC_TS','Trading date and time','UTC, to the microsecond, from a clock synced per RTS 25'],['PRICE','Price','Clean price as traded'],['PX_TYPE','Price notation','Percentage of nominal: PERC'],['NOTIONAL','Quantity','Nominal amount in EUR'],['VENUE','Venue of execution','SINT when the bank acts as SI'],['(system)','Publication date and time','Time the message is sent to the APA'],['(rules engine)','Flags','LRGS for deferred large trades, AMND for amendments, CANC for cancellations']];
+$('mtb').innerHTML=MAP.map(([a,b,c])=>`<tr><td data-l="Trade system field"><code>${a}</code></td><td data-l="Report field"><b>${b}</b></td><td data-l="Rule">${c}</td></tr>`).join('');
+
+const cfg=()=>({lim:Math.max(1,+$('lim').value||5),lis:Math.max(1,+$('lis').value||10),dfr:$('dfr').value});
+const DFR={eod:'at end of day','2d':'after 2 days','4w':'after 4 weeks'};
+const EXEC='10:42:15.123456';
+const addMin=(m)=>{let s=10*3600+42*60+15+m*60;const h=Math.floor(s/3600)%24,mm=Math.floor(s%3600/60),ss=Math.floor(s%60);return`${String(h).padStart(2,'0')}:${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`};
+
+function evaluate(t,c){
+ const ins=INS.find(i=>i.id===t.ins);const S=[];let v=null;
+ const add=(name,plain,st,note)=>S.push({name,plain,st,note});
+ // 1 capture
+ add('Trade captured','The trade arrives in the bank’s system','pass',`EUR ${t.qty}M at ${t.px} · ${EXEC} UTC`);
+ // 2 SI?
+ if(t.ven!=='SINT'){add('Executed as SI?','Did the bank trade directly with the client?','fail','No: traded on a platform. The platform publishes it, not the bank.');v={k:'na',t:'Not ours to publish',d:'Out of scope: the trading venue publishes this trade.'};}
+ else if(t.cpty==='group'){add('Executed as SI?','Did the bank trade directly with the client?','pass','Yes: venue SINT');add('Counterparty check','Is the buyer an outside client?','fail','No: intragroup trade. Excluded from the requirement.');v={k:'na',t:'Exempt',d:'Intragroup trades are out of scope. Recorded as exempt for the audit trail.'};}
+ else{
+  add('Executed as SI?','Did the bank trade directly with the client?','pass','Yes: venue SINT, outside client');
+  if(!ins.isin){add('Bond details valid?','Does the bond have an ID and fall under the rules?','fail','No ISIN. Cannot publish.');v={k:'bad',t:'Sent to exceptions',d:'Failed validation. Operations must fix the instrument data before it can be published.'};}
+  else if(!ins.scope){add('Bond details valid?','Does the bond have an ID and fall under the rules?','fail','ISIN valid, but the bond isn’t traded on any venue, so it’s outside the regime.');v={k:'na',t:'Not reportable',d:'Instrument is outside the transparency regime. Documented as exempt.'};}
+  else{
+   add('Bond details valid?','Does the bond have an ID and fall under the rules?','pass',`ISIN ${ins.isin} valid and in scope`);
+   if(t.qty>=c.lis){add('Size check','Is it big enough to publish later?','hold',`EUR ${t.qty}M ≥ threshold EUR ${c.lis}M: deferral applies (LRGS)`);
+    add('Build report','Prepare the details to publish','pass','All mandatory fields present');
+    add('Publish to APA','Send it to the market','hold',`Held. Publishes ${DFR[c.dfr]} and is flagged as deferred.`);
+    v={k:'def',t:'Deferred',d:`Large trade. Published ${DFR[c.dfr]} so the bank can manage its position first.`,pub:`Deferred (${DFR[c.dfr]})`,flag:'LRGS'};}
+   else{add('Size check','Is it big enough to publish later?','pass',`EUR ${t.qty}M < threshold EUR ${c.lis}M: publish in real time`);
+    add('Build report','Prepare the details to publish','pass','All mandatory fields present');
+    const late=t.dly>c.lim;
+    add('Publish to APA','Send it to the market','pass',`Sent at ${addMin(t.dly)} UTC (${t.dly} min) · APA status: Accepted`);
+    if(late){add('Latency monitor','Was it on time?','fail',`${t.dly} min is over the ${c.lim}-minute limit. Alert raised; breach must be explained.`);v={k:'late',t:'Published late',d:`Accepted by the APA but ${(t.dly-c.lim).toFixed(1)} min over the limit. Logged as a breach for Compliance.`,pub:addMin(t.dly)+' UTC',flag:'—'};}
+    else{add('Latency monitor','Was it on time?','pass',`${t.dly} min, within the ${c.lim}-minute limit`);v={k:'ok',t:'Published on time',d:`Sent to the APA ${t.dly} min after the trade and accepted.`,pub:addMin(t.dly)+' UTC',flag:'—'};}
+   }
+  }
+ }
+ add('Daily reconciliation','End-of-day check that nothing was missed','pass',v.k==='bad'?'Shows as an open break until Operations fixes it':'Trade flagged as SI matches what was published, deferred or exempted');
+ return {S,v,ins};
+}
+
+let txn=0,base=null,amended=false,cancelled=false;
+const read=()=>({ins:$('ins').value,qty:+$('qty').value,px:+$('px').value||99.85,ven:$('ven').value,cpty:$('cpty').value,dly:+$('dly').value});
+function draw(fresh){
+ const t=read(),c=cfg();$('qtyv').textContent=`EUR ${t.qty}M`;$('dlyv').textContent=`${t.dly} min`;
+ const {S,v,ins}=evaluate(t,c);
+ if(fresh){txn++;amended=false;cancelled=false;$('log').innerHTML=''}
+ base={t,v,ins,id:'TX'+String(240000+txn)};
+ $('vd').className='verdict v-'+v.k;$('vd').innerHTML=`<b>${v.t}</b><span>${v.d}</span>`;
+ $('flow').innerHTML=S.map((s,i)=>`<li class="${s.st}"><i>${s.st==='pass'?'✓':s.st==='fail'?'✕':s.st==='hold'?'»':i+1}</i><div><b><span class="pro">${s.name}</span><span class="plain">${s.plain}</span></b><small>${esc(s.note)}</small></div></li>`).join('');
+ const pub=v.pub;
+ $('rep').innerHTML=pub?`<div class="rh"><span>Post-trade report</span><span>${base.id}</span></div><table><tr><td>Instrument (ISIN)</td><td>${ins.isin}</td></tr><tr><td>Trading date and time</td><td>2026-12-10 ${EXEC} UTC</td></tr><tr><td>Price</td><td>${t.px.toFixed(2)}</td></tr><tr><td>Price notation</td><td>PERC</td></tr><tr><td>Quantity (nominal)</td><td>EUR ${(t.qty*1e6).toLocaleString('en-US')}</td></tr><tr><td>Venue of execution</td><td>SINT</td></tr><tr><td>Publication time</td><td>${pub}</td></tr><tr><td>Flags</td><td>${v.flag}</td></tr></table>`:`<div class="rh"><span>No report published</span><span>${base.id}</span></div><table><tr><td>Reason</td><td>${esc(v.d)}</td></tr><tr><td>Audit trail</td><td>Source trade, rules applied and outcome stored for 5 years</td></tr></table>`;
+ $('amd').disabled=$('cxl').disabled=!pub||cancelled;
+}
+['ins','qty','px','ven','cpty','dly','lim','lis','dfr'].forEach(id=>$(id).addEventListener('input',()=>draw(true)));
+$('amd').addEventListener('click',()=>{if(!base||!base.v.pub)return;const nq=Math.max(.5,base.t.qty-0.5);amended=true;
+ $('log').insertAdjacentHTML('afterbegin',`<div><b>Amendment published (AMND)</b> · ${base.id}-A references ${base.id}. Quantity corrected from EUR ${base.t.qty}M to EUR ${nq}M at 11:30:00 UTC.<br><span class="plain">The market sees the corrected size, linked to the original report.</span></div>`)});
+$('cxl').addEventListener('click',()=>{if(!base||!base.v.pub)return;cancelled=true;
+ $('log').insertAdjacentHTML('afterbegin',`<div><b>Cancellation published (CANC)</b> · ${base.id}-C cancels ${base.id}.<br><span class="plain">The market is told the original trade no longer counts.</span></div>`);$('amd').disabled=$('cxl').disabled=true});
+
+const PRE=[
+ ['Normal trade',{ins:'corp',qty:2,ven:'SINT',cpty:'client',dly:1.5}],
+ ['Very large trade',{ins:'corp',qty:20,ven:'SINT',cpty:'client',dly:1.5}],
+ ['Missing ISIN',{ins:'noisin',qty:2,ven:'SINT',cpty:'client',dly:1.5}],
+ ['Traded on a platform',{ins:'govt',qty:5,ven:'MTF',cpty:'client',dly:1.5}],
+ ['Same-group trade',{ins:'govt',qty:5,ven:'SINT',cpty:'group',dly:1.5}],
+ ['Slow publication',{ins:'govt',qty:3,ven:'SINT',cpty:'client',dly:12}]
+];
+const apply=o=>{$('ins').value=o.ins;$('qty').value=o.qty;$('ven').value=o.ven;$('cpty').value=o.cpty;$('dly').value=o.dly;draw(true)};
+$('pre').innerHTML=PRE.map(([n],i)=>`<button type="button" data-i="${i}">${n}</button>`).join('');
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(b)apply(PRE[+b.dataset.i][1])});
+
+const TC=[
+ ['TC-01','EUR 2M corporate bond, SI, outside client, published after 1.5 min',PRE[0][1],'Published on time'],
+ ['TC-02','EUR 20M trade above the large-in-scale threshold',PRE[1][1],'Deferred'],
+ ['TC-03','Instrument has no ISIN',PRE[2][1],'Sent to exceptions'],
+ ['TC-04','Trade executed on a trading platform',PRE[3][1],'Not ours to publish'],
+ ['TC-05','Intragroup trade',PRE[4][1],'Exempt'],
+ ['TC-06','Publication took 12 minutes',PRE[5][1],'Published late'],
+ ['TC-07','Bond not traded on any venue',{ins:'ntov',qty:2,ven:'SINT',cpty:'client',dly:1.5},'Not reportable']
+];
+$('tcb').innerHTML=TC.map(([id,d,o,ex],i)=>`<tr><td data-l="ID"><b>${id}</b></td><td data-l="Scenario">${d}</td><td data-l="Expected">${ex}</td><td data-l="Actual" class="res" id="ta${i}">–</td><td data-l=""><button class="btn" style="min-height:36px;padding:0 12px" type="button" data-i="${i}">Open</button></td></tr>`).join('');
+$('tcb').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;apply(TC[+b.dataset.i][2]);window.scrollTo({top:$('vd').getBoundingClientRect().top+scrollY-90,behavior:'smooth'})});
+$('runall').addEventListener('click',()=>{let p=0;const c={lim:5,lis:10,dfr:'eod'};TC.forEach(([id,d,o,ex],i)=>{const r=evaluate({px:99.85,...o},c).v.t;const ok=r===ex;if(ok)p++;$('ta'+i).innerHTML=`<span class="${ok?'ok':'bad'}">${ok?'PASS':'FAIL'}</span> · ${r}`});$('sum').textContent=`${p} of ${TC.length} passed, using the default settings (5-minute limit, EUR 10M threshold).`;$('sum').className='sum '+(p===TC.length?'ok':'bad')});
+
+draw(true);
+}
+</script>
+</body>
+</html>
